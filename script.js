@@ -79,7 +79,7 @@ window.addEventListener('hashchange', markTab);
 function openAuth() { $('#auth').classList.add('open') }
 // ===== SMS tasdiqlash bilan ro'yxatdan o'tish =====
 // Sayt serverdan ochilsa (localhost:3000, tunnel yoki hosting) API shu manzilning o'zida; Live Server (5500) bo'lsa 3000 port
-const API = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:3000' : 'https://barbershop-backend-nphw.onrender.com';
+const API = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:3000/api' : 'https://barbershop-backend-nphw.onrender.com/api';
 const normPhone = p => { const d = String(p).replace(/\D/g, ''); return d.length === 9 ? '998' + d : d };
 async function api(path, body) {
     try {
