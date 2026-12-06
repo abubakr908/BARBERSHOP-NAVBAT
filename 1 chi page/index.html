@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Barbershop navbat</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./icons.js"></script>
+</head>
+
+<body>
+  <main>
+    <div class="box" id="loc" style="display:none">📍 Yaqin barbershoplarni ko'rish uchun lokatsiyani yoqing. <button
+        onclick="getLoc()">Lokatsiyani yoqish</button></div>
+    <h3 style="margin-bottom:10px">Katalog</h3>
+    <div class="chips"><button class="chip on" id="c-near" onclick="setF('near')">📍 Yaqin</button><button class="chip"
+        id="c-rate" onclick="setF('rate')">⭐ Reyting</button><button class="chip" id="c-open" onclick="setF('open')">🟢
+        Hozir ochiq</button><button class="chip" id="c-fav" onclick="setF('fav')">❤️ Sevimlilar</button></div>
+    <div class="grid" id="cat"></div>
+  </main>
+  <div class="modal" id="shopm">
+    <div class="box" id="shopb"></div>
+  </div>
+  <script src="./script.js"></script>
+  <script>
+    let pos = null, cur = null;
+    window.rs = 0; window.bt = 0;
+    function askLoc() { if (!pos && navigator.geolocation) $('#loc').style.display = 'block' }
+    function getLoc() { navigator.geolocation.getCurrentPosition(p => { pos = [p.coords.latitude, p.coords.longitude]; $('#loc').style.display = 'none'; renderCat() }, () => { $('#loc').innerHTML = 'Lokatsiya ruxsat berilmadi. Brauzer sozlamasidan yoqing.' }) }
+
+    // ===== Filtr, saralash, sevimlilar
+    let fsort = 'near', fopen = false, ffav = false;
+    const rating = s => s.reviews.length ? s.reviews.reduce((t, x) => t + x.s, 0) / s.reviews.length : 0;
+    const RNG = /(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/;
+    function isOpen(s) {
+      const n = new Date(), c = n.getHours() * 60 + n.getMinutes(), m = (s.hours || '').match(RNG), b = (s.brk || '').match(RNG);
+      if ((s.off || []).includes(n.getDay())) return false;
+      if (b && c >= +b[1] * 60 + +b[2] && c < +b[3] * 60 + +b[4]) return false; // tanaffus vaqtida yopiq
+      return m ? c >= +m[1] * 60 + +m[2] && c < +m[3] * 60 + +m[4] : true
+    }
+    function setF(k) {
+      if (k === 'near' || k === 'rate') { fsort = k; if (k === 'near' && !pos) askLoc() }
+      else if (k === 'open') fopen = !fopen;
+      else { if (!me()) return openAuth(); ffav = !ffav }
+      renderCat()
+    }
+    function toggleFav(id) { const u = me(); if (!u) return openAuth(); u.favs = u.favs || []; const i = u.favs.indexOf(id); i < 0 ? u.favs.push(id) : u.favs.splice(i, 1); saveUser(u); renderCat() }
+    function renderCat() {
+      const u = me(), favs = u?.favs || [], q = ($('#q')?.value || '').toLowerCase();
+      let a = L('shops', []).filter(s => s.name.toLowerCase().includes(q) && (!fopen || isOpen(s)) && (!ffav || favs.includes(s.id)));
+      a.forEach(s => s.d = pos ? km(pos[0], pos[1], s.lat, s.lng) : null);
+      if (fsort === 'rate') a.sort((x, y) => rating(y) - rating(x)); else if (pos) a.sort((x, y) => x.d - y.d);
+      [['near', fsort === 'near'], ['rate', fsort === 'rate'], ['open', fopen], ['fav', ffav]].forEach(([k, on]) => $('#c-' + k)?.classList.toggle('on', on));
+      $('#cat').innerHTML = a.map(s => `<div class="card" onclick="openShop(${s.id})"><div class="img" style="${s.img ? `background-image:url('${esc(s.img)}')` : ''}">${s.img ? '' : esc(s.e || '💈')}<span class="fav" onclick="event.stopPropagation();toggleFav(${s.id})">${favs.includes(s.id) ? '❤️' : '🤍'}</span></div><div class="in"><b>${esc(s.name)}</b><div class="gr">${isOpen(s) ? '<span class="op">● ochiq</span> · ' : ''}${s.d != null ? s.d.toFixed(1) + ' km · ' : ''}${stars(s.reviews)}</div></div></div>`).join('') || '<p class="gr">Topilmadi</p>'
+    }
+
+    function openShop(id) {
+      cur = L('shops', []).find(s => s.id == id); const u = me(), f = u && cur.followers.includes(u.phone);
+      window.rs = 0; window.bt = 0; window.cs = !!(f || u?.role === 'admin');
+      const t0 = new Date(); const today = new Date(Date.now() - t0.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+      $('#shopb').innerHTML = `<h3>${esc(cur.name)}</h3><div class="gr">${esc(cur.addr)} · ${esc(cur.phone)} · ${esc(cur.hours)}${cur.brk ? ' · tanaffus ' + esc(cur.brk) : ''}${(cur.off || []).length ? ' · dam olish: ' + cur.off.map(i => DN[i]).join(', ') : ''} · ${stars(cur.reviews)}</div>
+ <div class="acts"><a class="btn" href="tel:${esc(String(cur.phone).replace(/[^\d+]/g, ''))}">📞 Qo'ng'iroq</a> <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${cur.lat},${cur.lng}">🗺 Yo'nalish (Google)</a> <a class="btn" target="_blank" rel="noopener" href="https://yandex.com/maps/?rtext=~${cur.lat},${cur.lng}&rtt=auto">Yandex</a></div>
+ <button onclick="follow()">${f ? '✓ Obuna bo\'lingan' : '+ Obuna bo\'lish'}</button> <span class="gr">${cur.followers.length} obunachi</span>
+ ${f || u?.role === 'admin' ? `<table>${cur.services.map(x => `<tr><td>${esc(x.n)}</td><td>${Number(x.p).toLocaleString()} so'm</td></tr>`).join('')}</table>` : '<p class="gr">Narxlarni ko\'rish uchun obuna bo\'ling</p>'}
+ <h4 style="margin-top:10px">Navbat olish</h4>
+ ${cur.services.length ? `<div>${cur.services.map((x, i) => `<label class="ck"><input type="checkbox" class="sv" value="${i}" onchange="renderSlots()">${esc(x.n)} · ${x.d || 30} daq${window.cs ? ' · ' + Number(x.p).toLocaleString() + ' so\'m' : ''}</label>`).join('')}</div>` : ''}
+ <div class="gr" id="sum"></div>
+ <input type="date" id="bd" min="${today}" onchange="renderSlots()">
+ <div class="slots" id="sl"><span class="gr">Avval sanani tanlang</span></div>
+ <div class="msg" id="bm"></div><button onclick="book()">Band qilish</button>
+ <h4 style="margin-top:10px">Baho</h4><div id="stars">${[1, 2, 3, 4, 5].map(i => `<span class="star" onclick="setRs(${i})">☆</span>`).join('')}</div>
+ <input id="rc" placeholder="Izoh yozing"><div class="msg" id="rm"></div><button onclick="sendRate()">Yuborish</button>
+ ${cur.reviews.slice(-5).map(r => `<p class="gr">${'★'.repeat(r.s)} ${esc(r.n)}: ${esc(r.c || '')}</p>`).join('')}
+ <br><button class="gh" style="color:#000;border-color:#999" onclick="$('#shopm').classList.remove('open')">Yopish</button>`; $('#shopm').classList.add('open')
+    }
+
+    // ===== Tanlangan xizmatlar, davomiylik va vaqt tugmalari
+    const clash = (t, dur, b) => t < b.t + (b.dur || 30) * MIN && b.t < t + dur * MIN; // navbatlar kesishishi
+    function sel() {
+      const a = [...document.querySelectorAll('.sv:checked')].map(x => cur.services[+x.value]);
+      return { names: a.map(x => x.n), dur: a.reduce((s, x) => s + (+x.d || 30), 0) || 30, price: a.reduce((s, x) => s + (+x.p || 0), 0) }
+    }
+    function showSum() {
+      const s = sel(), el = $('#sum'); if (!el) return;
+      el.textContent = document.querySelector('.sv:checked') ? 'Davomiyligi: ' + s.dur + ' daq' + (window.cs ? ' · Jami: ' + s.price.toLocaleString() + ' so\'m' : '') : ''
+    }
+    function renderSlots() {
+      const d = $('#bd').value, box = $('#sl'); window.bt = 0; showSum();
+      if (!d) { box.innerHTML = '<span class="gr">Avval sanani tanlang</span>'; return }
+      if ((cur.off || []).includes(new Date(d + 'T00:00').getDay())) { box.innerHTML = '<span class="gr">Bu kuni barbershop ishlamaydi</span>'; return }
+      const rng = s => { const m = (s || '').match(RNG); return m ? [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]] : null };
+      const [st, en] = rng(cur.hours) || [540, 1260], br = rng(cur.brk), dur = sel().dur, p = n => String(n).padStart(2, '0');
+      const bs = L('book', []).filter(b => b.shop == cur.id && b.status === 'active');
+      let h = '';
+      for (let x = st; x + dur <= en; x += 30) {
+        if (br && x < br[1] && x + dur > br[0]) continue; // tanaffusga to'g'ri kelsa ko'rsatilmaydi
+        const lbl = p(Math.floor(x / 60)) + ':' + p(x % 60), t = new Date(d + 'T' + lbl).getTime();
+        const busy = t < Date.now() || bs.some(b => clash(t, dur, b));
+        h += `<button class="slot" ${busy ? 'disabled' : ''} onclick="pickSlot(${t},this)">${lbl}</button>`
+      }
+      box.innerHTML = h || '<span class="gr">Bo\'sh vaqt yo\'q</span>'
+    }
+    function pickSlot(t, el) { window.bt = t; document.querySelectorAll('.slot').forEach(b => b.classList.remove('sel')); el.classList.add('sel') }
+
+    // ===== Yulduzcha bahosi
+    function setRs(i) { window.rs = i; document.querySelectorAll('#stars .star').forEach((el, k) => el.textContent = k < i ? '★' : '☆') }
+    function sendRate() {
+      const u = me(); if (!u) return openAuth();
+      if (!window.rs) { $('#rm').textContent = 'Avval yulduzcha tanlang'; return }
+      cur.reviews = cur.reviews.filter(r => r.u !== u.phone); // bitta odam bitta baho
+      cur.reviews.push({ s: window.rs, n: u.name, c: $('#rc').value.trim(), u: u.phone });
+      upd(); openShop(cur.id); renderCat()
+    }
+
+    function upd() { S('shops', L('shops', []).map(s => s.id == cur.id ? cur : s)) }
+    function follow() { const u = me(); if (!u) return openAuth(); const i = cur.followers.indexOf(u.phone); i < 0 ? cur.followers.push(u.phone) : cur.followers.splice(i, 1); upd(); openShop(cur.id) }
+
+    function book() {
+      const u = me(), m = $('#bm'); if (!u) return openAuth(); if (u.blocked) { m.textContent = 'Akkauntingiz bloklangan'; return }
+      if (u.until < Date.now()) { m.textContent = 'Tarifingiz tugagan. Profilda tarif tanlang'; return }
+      const sv = sel(); if (cur.services.length && !document.querySelector('.sv:checked')) { m.textContent = 'Xizmatni tanlang'; return }
+      const t = window.bt; if (!t || t < Date.now()) { m.textContent = 'Vaqt tugmasini tanlang'; return }
+      const bs = L('book', []); if (bs.filter(b => b.user === u.phone && b.status === 'active' && b.t > Date.now()).length >= PLANS[u.plan].max) { m.textContent = 'Tarif limiti to\'ldi (' + PLANS[u.plan].max + ' ta)'; return }
+      if (bs.some(b => b.shop == cur.id && b.status === 'active' && clash(t, sv.dur, b))) { m.textContent = 'Bu vaqt band'; renderSlots(); return }
+      bs.push({ id: Date.now(), user: u.phone, shop: cur.id, t, status: 'active', ok: false, svc: sv.names, dur: sv.dur, price: sv.price }); S('book', bs);
+      m.className = 'msg ok'; m.textContent = 'Navbat olindi! Barbershop tasdiqlashini kuting.'; renderSlots()
+    }
+    window.addEventListener('DOMContentLoaded', renderCat);
+  </script>
+</body>
+
+</html>

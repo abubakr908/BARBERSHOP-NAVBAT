@@ -1,0 +1,838 @@
+/* ===== Yumshoq barbershop uslubi =====
+   Ranglarni o'zgartirmoqchi bo'lsangiz, faqat shu :root ichini tahrirlang */
+:root {
+    --bg: #f8f4ed;
+    --ink: #2f3a36;
+    --gr: #8a8f89;
+    --card: #ffffff;
+    --line: #ece4d6;
+    --soft: #f4efe6;
+    --acc: #4a826d;
+    --acc2: #639b86;
+    --accbg: #e9f2ed;
+    --amber: #e0a458;
+    --red: #d1736d;
+    --ok: #4f8a68;
+    --shadow: 0 8px 30px rgba(120, 96, 60, .09);
+    --r: 20px
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0
+}
+
+html {
+    -webkit-text-size-adjust: 100%
+}
+
+body {
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    background-color: var(--bg)
+}
+
+h3,
+h4 {
+    font-weight: 650;
+    letter-spacing: -.01em
+}
+
+h3 {
+    font-size: 21px;
+    margin-bottom: 6px
+}
+
+h4 {
+    font-size: 16px;
+    margin: 6px 0
+}
+
+/* ===== Suzuvchi yuqori panel (tagida pastel barber chizig'i) ===== */
+nav {
+    position: sticky;
+    top: 10px;
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    width: calc(100% - 20px);
+    max-width: 1040px;
+    margin: 10px auto 0;
+    padding: 10px 14px 14px;
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden
+}
+
+nav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(-45deg, #eeb1aa 0 9px, #fff 9px 18px, #a9c4e0 18px 27px, #fff 27px 36px);
+    opacity: .85
+}
+
+nav .logo {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: .5px;
+    white-space: nowrap
+}
+
+nav input {
+    flex: 1 1 140px;
+    min-width: 0;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 16px;
+    background: var(--soft);
+    color: var(--ink);
+    transition: .15s
+}
+
+nav input:focus {
+    outline: 0;
+    background: #fff;
+    border-color: var(--acc2);
+    box-shadow: 0 0 0 3px rgba(74, 130, 109, .15)
+}
+
+nav input::placeholder {
+    color: #a39c8f
+}
+
+/* ===== Tugmalar ===== */
+button,
+.btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--acc), var(--acc2));
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 14.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(74, 130, 109, .22);
+    transition: .18s
+}
+
+button:hover,
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 9px 20px rgba(74, 130, 109, .28)
+}
+
+button:active,
+.btn:active {
+    transform: none
+}
+
+button.gh {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: none;
+    font-weight: 500
+}
+
+button.gh:hover {
+    border-color: var(--acc2);
+    box-shadow: none
+}
+
+button.red {
+    background: var(--red);
+    box-shadow: 0 6px 16px rgba(209, 115, 109, .22)
+}
+
+/* inline berilgan qora rang yumshoq uslubga mos bo'lsin */
+.box button.gh,
+.drawer button.gh {
+    color: var(--ink) !important;
+    border-color: var(--line) !important
+}
+
+/* ===== Sahifa ===== */
+main {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 22px 14px 40px
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    transition: .2s
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #cfe0d7;
+    box-shadow: 0 14px 36px rgba(74, 130, 109, .15)
+}
+
+.card .img {
+    height: 140px;
+    margin: 8px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f6e4d4, #dcebe3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    background-size: cover;
+    background-position: center
+}
+
+.card .in {
+    padding: 6px 16px 16px
+}
+
+.card .in b {
+    font-size: 16.5px;
+    font-weight: 650
+}
+
+.gr {
+    color: var(--gr);
+    font-size: 13.5px
+}
+
+.box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    margin-bottom: 16px
+}
+
+.box input,
+.box select,
+.box textarea {
+    width: 100%;
+    padding: 11px 14px;
+    margin: 5px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fcfaf6;
+    font-size: 16px;
+    color: var(--ink);
+    transition: .15s
+}
+
+.box input:focus {
+    outline: 0;
+    background: #fff;
+    border-color: var(--acc2);
+    box-shadow: 0 0 0 3px rgba(74, 130, 109, .15)
+}
+
+.box input.code {
+    text-align: center;
+    letter-spacing: 10px;
+    font-size: 24px
+}
+
+/* ===== Yon menyu ===== */
+.drawer {
+    position: fixed;
+    top: 0;
+    left: -300px;
+    width: 280px;
+    max-width: 82vw;
+    height: 100%;
+    background: rgba(255, 255, 255, .96);
+    backdrop-filter: blur(12px);
+    border-radius: 0 26px 26px 0;
+    box-shadow: 10px 0 40px rgba(60, 50, 30, .12);
+    z-index: 30;
+    padding: 18px;
+    transition: .28s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+}
+
+.drawer.open {
+    left: 0
+}
+
+.drawer a {
+    padding: 13px 14px;
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--soft);
+    transition: .15s
+}
+
+.drawer a:hover {
+    background: var(--accbg)
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(47, 58, 54, .32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px
+}
+
+.modal.open {
+    display: flex
+}
+
+.modal .box {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow: auto;
+    margin: 0;
+    border-radius: 26px;
+    padding: 22px
+}
+
+.msg {
+    color: var(--red);
+    font-size: 14px;
+    min-height: 18px
+}
+
+.ok {
+    color: var(--ok)
+}
+
+.star {
+    font-size: 28px;
+    cursor: pointer;
+    color: var(--amber);
+    transition: .12s
+}
+
+.star:hover {
+    transform: scale(1.15)
+}
+
+/* ===== Jadval ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px
+}
+
+td,
+th {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--line);
+    text-align: left
+}
+
+tr:last-child td {
+    border-bottom: 0
+}
+
+th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gr);
+    font-weight: 600
+}
+
+.tbl {
+    overflow-x: auto
+}
+
+/* ===== Vaqt tugmalari, xizmatlar, holat belgisi ===== */
+.slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 12px
+}
+
+.slot {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: none
+}
+
+.slot:hover:not(:disabled) {
+    background: var(--accbg);
+    border-color: var(--acc2);
+    transform: none;
+    box-shadow: none
+}
+
+.slot:disabled {
+    background: #f3efe7;
+    color: #b9b2a5;
+    cursor: not-allowed;
+    text-decoration: line-through
+}
+
+.slot.sel {
+    background: linear-gradient(135deg, var(--acc), var(--acc2));
+    color: #fff;
+    border-color: transparent
+}
+
+.st {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accbg);
+    color: var(--acc)
+}
+
+.box input[type=checkbox] {
+    width: auto;
+    margin: 0 10px 0 0;
+    accent-color: var(--acc)
+}
+
+label.ck {
+    display: flex;
+    align-items: center;
+    padding: 7px 0;
+    font-size: 15px;
+    cursor: pointer
+}
+
+.days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin: 2px 0 10px
+}
+
+.acts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 12px 0
+}
+
+.acts .btn {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: none;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 500
+}
+
+.acts .btn:hover {
+    border-color: var(--acc2);
+    box-shadow: none
+}
+
+@media(max-width:480px) {
+    main {
+        padding: 16px 10px 32px
+    }
+
+    .grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px
+    }
+
+    .card .img {
+        height: 100px;
+        font-size: 38px
+    }
+
+    .card .in {
+        padding: 4px 12px 12px
+    }
+
+    .box {
+        padding: 14px
+    }
+}
+
+@media(max-width:340px) {
+    .grid {
+        grid-template-columns: 1fr
+    }
+}
+
+/* ===== Filtr tugmalari, sevimlilar, grafik ===== */
+.chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 16px
+}
+
+button.chip {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: none
+}
+
+button.chip:hover {
+    border-color: var(--acc2);
+    box-shadow: none
+}
+
+button.chip.on {
+    background: var(--accbg);
+    color: var(--acc);
+    border-color: var(--acc2)
+}
+
+.card .img {
+    position: relative
+}
+
+.fav {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    transition: .15s
+}
+
+.fav:hover {
+    transform: scale(1.12)
+}
+
+.op {
+    color: var(--ok);
+    font-weight: 500
+}
+
+.bars {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+    height: 100px;
+    margin: 12px 0 6px
+}
+
+.bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    font-size: 11px;
+    color: var(--gr)
+}
+
+.bar i {
+    width: 100%;
+    max-width: 34px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--acc2), var(--acc))
+}
+
+.bar b {
+    color: var(--ink);
+    font-size: 12px
+}
+
+/* ===== Qorong'i rejim ===== */
+[data-theme=dark] {
+    --bg: #1b2220;
+    --ink: #e9efe9;
+    --gr: #9aa59f;
+    --card: #242d2a;
+    --line: #33403b;
+    --soft: #2c3733;
+    --accbg: #2a3d36;
+    --acc: #5b9a82;
+    --acc2: #78b39b;
+    --shadow: 0 8px 30px rgba(0, 0, 0, .35)
+}
+
+[data-theme=dark] body::before {
+    background-image: radial-gradient(900px 520px at 6% -6%, #2d2a24 0, transparent 62%), radial-gradient(800px 520px at 100% 8%, #1f3029 0, transparent 60%)
+}
+
+[data-theme=dark] nav {
+    background: rgba(36, 45, 42, .88)
+}
+
+[data-theme=dark] .drawer {
+    background: rgba(36, 45, 42, .97)
+}
+
+[data-theme=dark] nav input:focus,
+[data-theme=dark] .box input:focus {
+    background: #1f2825
+}
+
+[data-theme=dark] .box input,
+[data-theme=dark] .box select,
+[data-theme=dark] .box textarea {
+    background: #1f2825
+}
+
+[data-theme=dark] button.gh,
+[data-theme=dark] button.chip,
+[data-theme=dark] .slot,
+[data-theme=dark] .acts .btn {
+    background: var(--card)
+}
+
+[data-theme=dark] .slot:disabled {
+    background: #2a312e;
+    color: #6d7872
+}
+
+[data-theme=dark] .card:hover {
+    border-color: #3f5a4f
+}
+
+[data-theme=dark] .modal {
+    background: rgba(0, 0, 0, .5)
+}
+
+[data-theme=dark] .fav {
+    background: rgba(36, 45, 42, .85)
+}
+
+/* ===== Pastki suzuvchi panel (yon menyu o'rniga) ===== */
+body {
+    padding-bottom: 100px
+}
+
+.tabbar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 520px;
+    display: flex;
+    justify-content: space-around;
+    gap: 4px;
+    padding: 8px;
+    background: rgba(255, 255, 255, .88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    box-shadow: 0 10px 36px rgba(60, 50, 30, .18);
+    z-index: 20
+}
+
+.tabbar a {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 22px;
+    color: var(--gr);
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    transition: .15s
+}
+
+.tabbar a i {
+    font-style: normal;
+    font-size: 22px;
+    line-height: 1.1
+}
+
+.tabbar a span {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.tabbar a.on {
+    background: var(--accbg);
+    color: var(--acc)
+}
+
+[data-theme=dark] .tabbar {
+    background: rgba(36, 45, 42, .92)
+}
+
+/* ===== Telefonda qotishni kamaytirish va ko'k to'rtburchakni yo'qotish ===== */
+/* Fon: background-attachment:fixed o'rniga alohida qotirilgan qatlam (telefonda ancha yengil) */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(900px 520px at 6% -6%, #f9e3d2 0, transparent 62%),
+        radial-gradient(800px 520px at 100% 8%, #dcebe3 0, transparent 60%),
+        radial-gradient(700px 520px at 55% 112%, #e8e4f4 0, transparent 60%)
+}
+
+/* Bosganda chiqadigan ko'k/kulrang to'rtburchak va ikki marta bosish kechikishi */
+* {
+    -webkit-tap-highlight-color: transparent
+}
+
+button,
+a,
+.card,
+.chip,
+.slot,
+.star,
+.fav,
+label.ck {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none
+}
+
+button:focus,
+a:focus {
+    outline: 0
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--acc2);
+    outline-offset: 2px
+}
+
+/* Sensorli ekranda hover "yopishib" qolmasin */
+@media (hover: none) {
+
+    button:hover,
+    .btn:hover,
+    .card:hover,
+    .star:hover,
+    .fav:hover {
+        transform: none
+    }
+
+    .card:hover {
+        box-shadow: var(--shadow);
+        border-color: var(--line)
+    }
+}
+
+/* Telefonda og'ir effektlar (xiralashtirish, katta soya) o'chiriladi */
+@media (max-width: 700px) {
+
+    nav,
+    .tabbar,
+    .drawer,
+    .modal {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none
+    }
+
+    nav {
+        background: rgba(255, 255, 255, .97)
+    }
+
+    .tabbar {
+        background: rgba(255, 255, 255, .98);
+        box-shadow: 0 4px 18px rgba(60, 50, 30, .18)
+    }
+
+    .modal {
+        background: rgba(47, 58, 54, .5)
+    }
+
+    .card,
+    .box {
+        box-shadow: 0 3px 12px rgba(120, 96, 60, .08)
+    }
+
+    [data-theme=dark] nav {
+        background: rgba(36, 45, 42, .98)
+    }
+
+    [data-theme=dark] .tabbar {
+        background: rgba(36, 45, 42, .98)
+    }
+}
+
+/* ===== Telegram yordam tugmasi ===== */
+nav .help {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--accbg);
+    color: var(--acc);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap
+}
+
+nav .help b {
+    font-weight: 600
+}
+
+@media (max-width: 420px) {
+    nav .help b {
+        display: none
+    }
+
+    nav .help {
+        padding: 9px 12px
+    }
+}
