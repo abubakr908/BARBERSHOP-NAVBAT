@@ -79,7 +79,7 @@ window.addEventListener('hashchange', markTab);
 function openAuth() { $('#auth').classList.add('open') }
 // ===== SMS tasdiqlash bilan ro'yxatdan o'tish =====
 // Sayt serverdan ochilsa (localhost:3000, tunnel yoki hosting) API shu manzilning o'zida; Live Server (5500) bo'lsa 3000 port
-const API = location.protocol === 'file:' ? 'http://localhost:3000' : (location.port === '5500' ? 'http://' + location.hostname + ':3000' : '');
+const API = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') ? 'http://localhost:3000' : 'https://barbershop-backend-nphw.onrender.com';
 const normPhone = p => { const d = String(p).replace(/\D/g, ''); return d.length === 9 ? '998' + d : d };
 async function api(path, body) {
     try {
@@ -100,7 +100,7 @@ async function startReg() {
     if (!/^998\d{9}$/.test(phone)) { m.textContent = 'Telefon raqam noto\'g\'ri (+998 XX XXX XX XX)'; return }
     if (L('users', []).some(u => u.phone === phone)) { m.textContent = 'Bu raqam band'; return }
     m.textContent = 'Kod yuborilmoqda...';
-    const r = await api('/api/send-code', { phone }); if (r.error) { m.textContent = r.error; return }
+    const r = await api('/send-code', { phone }); if (r.error) { m.textContent = r.error; return }
     $('#a1').style.display = 'none'; $('#a2').style.display = 'block'; $('#aph').textContent = '+' + phone; $('#ac').value = ''; $('#ac').focus();
     m.className = 'msg ok'; m.textContent = r.devCode ? 'TEST rejim, kod: ' + r.devCode : 'Kod yuborildi'
 }
